@@ -18,7 +18,9 @@ def create_database():
         CREATE TABLE IF NOT EXISTS notes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
-            content TEXT DEFAULT ''
+            content TEXT DEFAULT '',
+            created DATETIME DEFAULT CURRENT_TIMESTAMP,
+            modified DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
 
@@ -27,6 +29,7 @@ def create_database():
 
 
 def add_note(title="Новая заметка", content=""):
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -39,54 +42,73 @@ def add_note(title="Новая заметка", content=""):
     )
 
     conn.commit()
+
     note_id = cursor.lastrowid
+
     conn.close()
 
     return note_id
 
 
 def get_notes():
+
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT id, title FROM notes ORDER BY id DESC"
+        """
+        SELECT id, title 
+        FROM notes
+        ORDER BY modified DESC
+        """
     )
 
-    notes = cursor.fetchall()
+    result = cursor.fetchall()
 
     conn.close()
 
-    return notes
+    return result
 
 
 def get_note(note_id):
+
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT title, content FROM notes WHERE id=?",
+        """
+        SELECT title, content
+        FROM notes
+        WHERE id=?
+        """,
         (note_id,)
     )
 
-    note = cursor.fetchone()
+    result = cursor.fetchone()
 
     conn.close()
 
-    return note
+    return result
 
 
-def update_note(note_id, content):
+def update_note(note_id, title, content):
+
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute(
         """
         UPDATE notes
-        SET content=?
+        SET title=?,
+            content=?,
+            modified=CURRENT_TIMESTAMP
         WHERE id=?
         """,
-        (content, note_id)
+        (
+            title,
+            content,
+            note_id
+        )
     )
 
     conn.commit()
