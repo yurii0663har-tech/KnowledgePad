@@ -113,23 +113,23 @@ def update_note(note_id, title, content):
 
     conn.commit()
     conn.close()
-    def search_notes(text):
+def search_notes(text):
 
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute(
-        """
-        SELECT id, title
-        FROM notes
-        WHERE title LIKE ?
-        OR content LIKE ?
-        ORDER BY modified DESC
-        """,
-        (
-            f"%{text}%",
-            f"%{text}%"
-        )
+    """
+    SELECT id, title
+    FROM notes
+    WHERE title LIKE ?
+    OR content LIKE ?
+    ORDER BY modified DESC
+    """,
+    (
+        f"%{text}%",
+        f"%{text}%"
+    )
     )
 
     result = cursor.fetchall()
