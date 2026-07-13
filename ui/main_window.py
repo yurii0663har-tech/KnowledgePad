@@ -15,7 +15,8 @@ from database.db import (
     add_note,
     get_notes,
     get_note,
-    update_note
+    update_note,
+    search_notes
 )
 
 
@@ -46,7 +47,14 @@ class MainWindow(QMainWindow):
 
         self.new_button = QPushButton("➕ Новая заметка")
         self.new_button.clicked.connect(self.new_note)
+        
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("🔍 Поиск заметок...")
+        self.search.textChanged.connect(self.filter_notes)
 
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("🔍 Поиск...")
+        self.search.textChanged.connect(self.filter_notes)
 
         self.title = QLineEdit()
         self.title.setPlaceholderText("Название заметки")
@@ -60,8 +68,10 @@ class MainWindow(QMainWindow):
 
 
         left = QVBoxLayout()
+        left.addWidget(self.search)
         left.addWidget(self.new_button)
         left.addWidget(self.notes_list)
+        
 
 
         right = QVBoxLayout()
@@ -145,3 +155,17 @@ class MainWindow(QMainWindow):
 
             self.title.setText(note[0])
             self.editor.setText(note[1])
+
+            self.title.setText(note[0])
+            self.editor.setText(note[1])
+
+    def filter_notes(self, text):
+
+            self.notes_list.clear()
+
+            notes = search_notes(text)
+
+            for note_id, title in notes:
+                self.notes_list.addItem(
+                    f"{note_id}: {title}"
+                )
