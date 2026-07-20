@@ -1,139 +1,107 @@
-import sqlite3
 from pathlib import Path
-
+import sqlite3
 
 DB_PATH = Path("data/KnowledgePad.db")
 
 
 def get_connection():
-    DB_PATH.parent.mkdir(exist_ok=True)
-    return sqlite3.connect(DB_PATH)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
 def create_database():
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS notes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            content TEXT DEFAULT '',
-            created DATETIME DEFAULT CURRENT_TIMESTAMP,
-            modified DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-
-    conn.commit()
-    conn.close()
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                content TEXT DEFAULT '',
+                created DATETIME DEFAULT CURRENT_TIMESTAMP,
+                modified DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
 
 def add_note(title="Новая заметка", content=""):
-
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        INSERT INTO notes(title, content)
-        VALUES (?, ?)
-        """,
-        (title, content)
-    )
-
-    conn.commit()
-
-    note_id = cursor.lastrowid
-
-    conn.close()
-
-    return note_id
+    with get_connection() as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO notes(title, content)
+            VALUES (?, ?)
+            """,
+            (title, content),
+        )
+        return cursor.lastrowid
 
 
 def get_notes():
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, title
+            FROM notes
+            ORDER BY modified DESC
+            """
+        ).fetchall()
 
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        SELECT id, title 
-        FROM notes
-        ORDER BY modified DESC
-        """
-    )
-
-    result = cursor.fetchall()
-
-    conn.close()
-
-    return result
+    return [(row["id"], row["title"]) for row in rows]
 
 
 def get_note(note_id):
+    with get_connection() as conn:
+        row = conn.execute(
+            """
+            SELECT title, content
+            FROM notes
+            WHERE id = ?
+            """,
+            (note_id,),
+        ).fetchone()
 
-    conn = get_connection()
-    cursor = conn.cursor()
+    if row is None:
+        return None
 
-    cursor.execute(
-        """
-        SELECT title, content
-        FROM notes
-        WHERE id=?
-        """,
-        (note_id,)
-    )
-
-    result = cursor.fetchone()
-
-    conn.close()
-
-    return result
+    return row["title"], row["content"]
 
 
 def update_note(note_id, title, content):
-
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        UPDATE notes
-        SET title=?,
-            content=?,
-            modified=CURRENT_TIMESTAMP
-        WHERE id=?
-        """,
-        (
-            title,
-            content,
-            note_id
+    with get_connection() as conn:
+        conn.execute(
+            """
+            UPDATE notes
+            SET title = ?,
+                content = ?,
+                modified = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """,
+            (title, content, note_id),
         )
-    )
 
-    conn.commit()
-    conn.close()
+
+def delete_note(note_id):
+    with get_connection() as conn:
+        conn.execute(
+            "DELETE FROM notes WHERE id = ?",
+            (note_id,),
+        )
+
+
 def search_notes(text):
+    pattern = f"%{text}%"
 
-    conn = get_connection()
-    cursor = conn.cursor()
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, title
+            FROM notes
+            WHERE title LIKE ?
+               OR content LIKE ?
+            ORDER BY modified DESC
+            """,
+            (pattern, pattern),
+        ).fetchall()
 
-    cursor.execute(
-    """
-    SELECT id, title
-    FROM notes
-    WHERE title LIKE ?
-    OR content LIKE ?
-    ORDER BY modified DESC
-    """,
-    (
-        f"%{text}%",
-        f"%{text}%"
-    )
-    )
-
-    result = cursor.fetchall()
-
-    conn.close()
-
-    return result
+    return [(row["id"], row["title"]) for row in rows]
