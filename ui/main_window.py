@@ -112,11 +112,20 @@ class MainWindow(QMainWindow):
 
         self.notes_list.clear()
 
-        for note_id, title in get_notes():
+        notes = get_notes()
 
+        for note_id, title in notes:
             self.notes_list.addItem(
-                f"{note_id}: {title}"
-            )
+            f"{note_id}: {title}"
+        )
+
+        if notes and self.current_note is None:
+            first_item = self.notes_list.item(0)
+            self.open_note(first_item)
+
+        if notes and self.current_note is None:
+            first_item = self.notes_list.item(0)
+            self.open_note(first_item)
 
 
     def new_note(self):
