@@ -66,8 +66,13 @@ def get_note(note_id):
 
     return row["title"], row["content"]
 
-
 def update_note(note_id, title, content):
+
+    title = title.strip()
+
+    if not title:
+        title = "Без названия"
+
     with get_connection() as conn:
         conn.execute(
             """
