@@ -28,7 +28,7 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.current_note = None
-
+        self.is_modified = False
         self.setWindowTitle("KnowledgePad")
         self.resize(1200, 750)
 
@@ -92,20 +92,25 @@ class MainWindow(QMainWindow):
     def start_timer(self):
 
         if self.current_note:
+            self.is_modified = True
             self.timer.start(2000)
 
 
     def save_note(self):
 
-        if self.current_note:
+        if not self.current_note:
+            return
 
-            update_note(
-                self.current_note,
-                self.title.text(),
-                self.editor.toPlainText()
-            )
+        if not self.is_modified:
+            return
 
-            self.load_notes()
+        update_note(
+            self.current_note,
+            self.title.text(),
+            self.editor.toPlainText()
+        )
+
+        self.is_modified = False
 
 
     def load_notes(self):
@@ -149,8 +154,17 @@ class MainWindow(QMainWindow):
         note = get_note(note_id)
 
         if note:
+        
+            self.title.blockSignals(True)
+            self.editor.blockSignals(True)
+
             self.title.setText(note[0])
             self.editor.setText(note[1])
+
+            self.title.blockSignals(False)
+            self.editor.blockSignals(False)
+
+            self.is_modified = False
 
 
     def filter_notes(self, text):
