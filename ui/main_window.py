@@ -158,9 +158,16 @@ class MainWindow(QMainWindow):
         
             self.title.blockSignals(True)
             self.editor.blockSignals(True)
+            
+            self.title.setText(note.title)
+            self.editor.setText(note.content)
 
-            self.title.setText(note[0])
-            self.editor.setText(note[1])
+           
+            
+           
+            
+            self.title.setText(note.title)
+            self.editor.setText(note.content)
 
             self.title.blockSignals(False)
             self.editor.blockSignals(False)

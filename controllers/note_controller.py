@@ -7,6 +7,8 @@ from database.db import (
     search_notes,
 )
 
+from models.note import Note
+
 
 class NoteController:
 
@@ -19,8 +21,21 @@ class NoteController:
         return get_notes()
 
 
+   
+    
     def get_note(self, note_id):
-        return get_note(note_id)
+        data = get_note(note_id)
+
+        if data is None:
+            return None
+
+        title, content = data
+
+        return Note(
+            id=note_id,
+            title=title,
+            content=content,
+        )
 
 
     def update_note(self, note_id, title, content):
