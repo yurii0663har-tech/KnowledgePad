@@ -9,14 +9,29 @@ DB_PATH = Path("data/KnowledgePad.db")
 
 class NoteRepository:
 
-
     def get_connection(self):
+
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
         conn = sqlite3.connect(DB_PATH)
         conn.row_factory = sqlite3.Row
 
         return conn
+
+
+    def create_database(self):
+
+        with self.get_connection() as conn:
+
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS notes (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    content TEXT DEFAULT '',
+                    created DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    modified DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
 
 
     def add_note(self, title="Новая заметка", content=""):
@@ -65,10 +80,8 @@ class NoteRepository:
                 (note_id,),
             ).fetchone()
 
-
         if row is None:
             return None
-
 
         return Note(
             id=note_id,
@@ -129,7 +142,6 @@ class NoteRepository:
                     pattern,
                 ),
             ).fetchall()
-
 
         return [
             (row["id"], row["title"])
