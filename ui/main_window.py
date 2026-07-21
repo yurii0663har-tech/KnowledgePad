@@ -13,15 +13,9 @@ from PySide6.QtWidgets import (
 
 from PySide6.QtCore import QTimer, Qt
 
-from database.db import (
-    add_note,
-    get_notes,
-    get_note,
-    update_note,
-    delete_note,
-    search_notes,
-)
+from controllers.note_controller import NoteController
 
+from controllers.note_controller import NoteController
 
 class MainWindow(QMainWindow):
 
@@ -30,6 +24,9 @@ class MainWindow(QMainWindow):
 
         self.current_note = None
         self.is_modified = False
+        
+        self.controller = NoteController()
+        
         self.setWindowTitle("KnowledgePad")
         self.resize(1200, 750)
 
@@ -113,17 +110,19 @@ class MainWindow(QMainWindow):
         if not self.is_modified:
             return
 
-        update_note(
-            self.current_note,
-            self.title.text(),
-            self.editor.toPlainText()
-        )
+       
+        
+        self.controller.update_note(
+        self.current_note,
+        self.title.text(),
+        self.editor.toPlainText()
+)
 
         self.is_modified = False
 
     def load_notes(self):
 
-        notes = get_notes()
+        notes = self.controller.get_all_notes()
 
         self._fill_notes_list(notes)
 
@@ -134,7 +133,9 @@ class MainWindow(QMainWindow):
 
     def new_note(self):
 
-        note_id = add_note()
+        note_id = self.controller.create_note()
+
+    
 
         self.current_note = note_id
 
@@ -150,7 +151,8 @@ class MainWindow(QMainWindow):
 
         self.current_note = note_id
 
-        note = get_note(note_id)
+        
+        note = self.controller.get_note(note_id)
 
         if note:
         
@@ -168,7 +170,8 @@ class MainWindow(QMainWindow):
 
     def filter_notes(self, text):
 
-        notes = search_notes(text)
+        
+        notes = self.controller.search_notes(text)
 
         self._fill_notes_list(notes)
 
@@ -187,7 +190,8 @@ class MainWindow(QMainWindow):
 
         if answer == QMessageBox.Yes:
 
-            delete_note(self.current_note)
+            
+            self.controller.delete_note(self.current_note)
 
             self.current_note = None
             self.title.clear()
