@@ -3,6 +3,7 @@ from PySide6.QtWidgets import (
     QWidget,
     QTextEdit,
     QListWidget,
+    QListWidgetItem,
     QPushButton,
     QVBoxLayout,
     QHBoxLayout,
@@ -10,7 +11,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Qt
 
 from database.db import (
     add_note,
@@ -88,7 +89,15 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(container)
 
+    def _fill_notes_list(self, notes):
 
+        self.notes_list.clear()
+
+        for note_id, title in notes:
+            item = QListWidgetItem(title)
+            item.setData(Qt.UserRole, note_id)
+            self.notes_list.addItem(item)
+    
     def start_timer(self):
 
         if self.current_note:
@@ -112,25 +121,15 @@ class MainWindow(QMainWindow):
 
         self.is_modified = False
 
-
     def load_notes(self):
-
-        self.notes_list.clear()
 
         notes = get_notes()
 
-        for note_id, title in notes:
-            self.notes_list.addItem(
-            f"{note_id}: {title}"
-        )
+        self._fill_notes_list(notes)
 
         if notes and self.current_note is None:
-            first_item = self.notes_list.item(0)
-            self.open_note(first_item)
+            self.open_note(self.notes_list.item(0))
 
-        if notes and self.current_note is None:
-            first_item = self.notes_list.item(0)
-            self.open_note(first_item)
 
 
     def new_note(self):
@@ -147,7 +146,7 @@ class MainWindow(QMainWindow):
 
     def open_note(self, item):
 
-        note_id = int(item.text().split(":")[0])
+        note_id = item.data(Qt.UserRole)
 
         self.current_note = note_id
 
@@ -169,15 +168,9 @@ class MainWindow(QMainWindow):
 
     def filter_notes(self, text):
 
-        self.notes_list.clear()
-
         notes = search_notes(text)
 
-        for note_id, title in notes:
-
-            self.notes_list.addItem(
-                f"{note_id}: {title}"
-            )
+        self._fill_notes_list(notes)
 
 
     def delete_current_note(self):
