@@ -28,6 +28,7 @@ class NoteRepository:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     title TEXT NOT NULL,
                     content TEXT DEFAULT '',
+                    category TEXT DEFAULT 'Без категории',
                     created DATETIME DEFAULT CURRENT_TIMESTAMP,
                     modified DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
